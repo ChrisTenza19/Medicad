@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Citas - Medicad</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center;
+      z-index: 1050;
+    }
+    .modal-box {
+      background: #fff; padding: 22px; border-radius: 8px; width: 420px; box-shadow: 0 6px 30px rgba(0,0,0,0.25);
+    }
+
+   
+
+body.dark {
+  background: #1b1f24 !important;
+  color: #e5e5e5 !important;
+}
+
+body.dark .card {
+  background: #242a32 !important;
+  color: #e5e5e5 !important;
+  border: 1px solid #2f363f !important;
+}
+
+body.dark .table {
+  color: #d4d4d4 !important;
+}
+
+body.dark .table thead {
+  background: #323a45 !important;
+  color: #fff !important;
+}
+
+body.dark .table tbody tr {
+  background: #242a32 !important;
+}
+
+body.dark .table-bordered td,
+body.dark .table-bordered th {
+  border-color: #3a4552 !important;
+}
+
+body.dark input,
+body.dark select,
+body.dark textarea {
+  background: #2b3139 !important;
+  color: #eee !important;
+  border: 1px solid #3a4552 !important;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: #aaaaaa !important;
+}
+
+body.dark .btn-outline-primary {
+  color: #a8c7ff !important;
+  border-color: #3b82f6 !important;
+}
+
+body.dark .btn-outline-primary:hover {
+  background: #3b82f6 !important;
+  color: #fff !important;
+}
+
+body.dark .badge.bg-warning {
+  color: black !important;
+}
+
+body.dark .modal-content {
+  background: #242a32 !important;
+  color: #e5e5e5 !important;
+  border-color: #3a4552 !important;
+}
+
+  </style>
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Gestión de Citas</h2>
+    <div>
+        <button id="toggleTheme" class="btn btn-secondary">Oscuro</button>
+      <button class="btn btn-danger" onclick="logout()">Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <div id="alerta" class="alert d-none"></div>
+
+ 
+  <div class="card p-3 mb-4 shadow-sm">
+    <h5>Crear Cita</h5>
+    <div class="row g-3 mt-2">
+      <div class="col-md-4">
+        <label class="form-label">Paciente</label>
+        <select id="pacienteSelect" class="form-select"></select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Doctor</label>
+        <select id="doctorSelect" class="form-select"></select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Fecha</label>
+        <input type="date" id="fecha" class="form-control">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Hora</label>
+        <input type="time" id="hora" class="form-control">
+      </div>
+    </div>
+    <div class="mt-3 d-flex gap-2">
+      <button class="btn btn-primary flex-grow-1" onclick="crearCita()">Guardar Cita</button>
+      <button class="btn btn-outline-secondary" onclick="limpiarFormularioCrear()">Limpiar</button>
+    </div>
+  </div>
+
+  
+  <div class="card p-3 mb-4 shadow-sm">
+    <h5>Buscar / Filtrar</h5>
+    <div class="row g-3 mt-2">
+      <div class="col-md-6">
+        <input type="text" id="buscar" class="form-control" placeholder="Buscar por paciente o doctor..." oninput="filtrar()">
+      </div>
+      <div class="col-md-3">
+        <input type="date" id="filtrarFecha" class="form-control" onchange="filtrar()">
+      </div>
+      <div class="col-md-3 d-flex">
+        <button class="btn btn-secondary w-100" onclick="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="card p-3 shadow-sm">
+    <h5>Lista de Citas</h5>
+    <div class="table-responsive mt-3">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th>Doctor</th>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Estado</th>
+            <th style="width:220px">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="listaCitas"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <a href="index.html" class="btn btn-secondary mt-3">Volver al inicio</a>
+</div>
+
+
+<div class="modal fade" id="modalEditar" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Editar Cita</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Paciente</label>
+        <select id="editarPaciente" class="form-select mb-2"></select>
+        <label class="form-label">Doctor</label>
+        <select id="editarDoctor" class="form-select mb-2"></select>
+        <label class="form-label">Fecha</label>
+        <input type="date" id="editarFecha" class="form-control mb-2">
+        <label class="form-label">Hora</label>
+        <input type="time" id="editarHora" class="form-control">
+        <input type="hidden" id="editarId">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarEdicion()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="modalEstado" class="modal-overlay">
+  <div class="modal-box">
+    <h5 class="mb-2">Cambiar estado</h5>
+    <select id="estadoSelect" class="form-select mb-3">
+      <option value="Pendiente">Pendiente</option>
+      <option value="Finalizada">Finalizada</option>
+      <option value="Cancelada">Cancelada</option>
+    </select>
+    <div class="text-end">
+      <button class="btn btn-secondary me-2" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarNuevoEstado()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+const userSession = JSON.parse(localStorage.getItem("usuario"));
+if (!userSession) {
+    window.location.href = "login.html";
+}
+
+
+
+function mostrarAlerta(msg, tipo = "success") {
+  const a = document.getElementById('alerta');
+  a.textContent = msg;
+  a.className = `alert alert-${tipo}`;
+  a.classList.remove('d-none');
+  setTimeout(()=> a.classList.add('d-none'), 2500);
+}
+
+
+let pacientes = [];
+let doctores = [];
+let citas = [];
+let citaSeleccionada = null;
+let bsModalEditar = new bootstrap.Modal(document.getElementById('modalEditar'));
+
+
+async function init() {
+  try {
+    await cargarPacientes();
+    await cargarDoctores();
+    await cargarCitas();
+    llenarSelectsCrear();
+    llenarSelectsEditar();
+  } catch (err) {
+    console.error('init error', err);
+    mostrarAlerta('Error inicializando (ver consola)', 'danger');
+  }
+}
+
+
+async function cargarPacientes() {
+  const res = await fetch('/pacientes');
+  pacientes = await res.json();
+}
+async function cargarDoctores() {
+  const res = await fetch('/doctores');
+  doctores = await res.json();
+}
+async function cargarCitas() {
+  const res = await fetch('/citas');
+  const data = await res.json();
+  citas = data.map(c => ({
+    ...c,
+    pacienteId: Number(c.pacienteId),
+    doctorId: Number(c.doctorId),
+    estado: c.estado || 'Pendiente'
+  }));
+  pintarTabla(citas);
+}
+
+
+function llenarSelectsCrear() {
+  const ps = document.getElementById('pacienteSelect');
+  const ds = document.getElementById('doctorSelect');
+  ps.innerHTML = ''; ds.innerHTML = '';
+  pacientes.forEach(p => ps.innerHTML += `<option value="${p.id}">${p.nombre}</option>`);
+  doctores.forEach(d => ds.innerHTML += `<option value="${d.id}">${d.nombre}</option>`);
+}
+function llenarSelectsEditar() {
+  const ps = document.getElementById('editarPaciente');
+  const ds = document.getElementById('editarDoctor');
+  ps.innerHTML = ''; ds.innerHTML = '';
+  pacientes.forEach(p => ps.innerHTML += `<option value="${p.id}">${p.nombre}</option>`);
+  doctores.forEach(d => ds.innerHTML += `<option value="${d.id}">${d.nombre}</option>`);
+}
+
+
+function pintarTabla(lista) {
+  const tbody = document.getElementById('listaCitas');
+  tbody.innerHTML = '';
+  lista.forEach(c => {
+    const pacienteNombre = pacientes.find(p => p.id == c.pacienteId)?.nombre || 'N/A';
+    const doctorNombre = doctores.find(d => d.id == c.doctorId)?.nombre || 'N/A';
+    const color =
+      c.estado === 'Finalizada' ? 'success' :
+      c.estado === 'Cancelada' ? 'danger' : 'warning';
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${escapeHtml(pacienteNombre)}</td>
+        <td>${escapeHtml(doctorNombre)}</td>
+        <td>${escapeHtml(c.fecha)}</td>
+        <td>${escapeHtml(c.hora)}</td>
+        <td><span class="badge bg-${color}">${escapeHtml(c.estado)}</span></td>
+        <td>
+          <button class="btn btn-info btn-sm me-1" onclick="abrirModalEstado(${c.id})">Estado</button>
+          <button class="btn btn-warning btn-sm me-1" onclick="abrirModalEditar(${c.id})">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarCita(${c.id})">Eliminar</button>
+        </td>
+      </tr>`;
+  });
+}
+
+
+function escapeHtml(str){ if(str===null||str===undefined) return ''; return String(str).replace(/[&<>"]/g, s=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[s])); }
+
+
+function filtrar(){
+  const texto = document.getElementById('buscar').value.trim().toLowerCase();
+  const fFecha = document.getElementById('filtrarFecha').value;
+  const filtradas = citas.filter(c=>{
+    const pac = pacientes.find(p=>p.id==c.pacienteId)?.nombre.toLowerCase()||'';
+    const doc = doctores.find(d=>d.id==c.doctorId)?.nombre.toLowerCase()||'';
+    const coincideTexto = pac.includes(texto) || doc.includes(texto);
+    const coincideFecha = fFecha ? c.fecha === fFecha : true;
+    return coincideTexto && coincideFecha;
+  });
+  pintarTabla(filtradas);
+}
+function limpiarFiltros(){
+  document.getElementById('buscar').value='';
+  document.getElementById('filtrarFecha').value='';
+  pintarTabla(citas);
+}
+
+
+function validarCita(pacienteId, doctorId, fecha, hora, omitId=null){
+  if(!pacienteId || !doctorId || !fecha || !hora){ mostrarAlerta('Todos los campos son obligatorios','danger'); return false; }
+  const hoy = new Date().toISOString().split('T')[0];
+  if(fecha < hoy){ mostrarAlerta('No puedes crear citas en fechas pasadas','danger'); return false; }
+  let filtro = citas.filter(c => c.doctorId == doctorId && c.fecha == fecha && c.hora == hora);
+  if(omitId) filtro = filtro.filter(c=>c.id != omitId);
+  if(filtro.length > 0){ mostrarAlerta('Ya existe una cita para ese doctor en esa hora','danger'); return false; }
+  return true;
+}
+
+
+function limpiarFormularioCrear(){
+  document.getElementById('fecha').value='';
+  document.getElementById('hora').value='';
+}
+async function crearCita(){
+  const pacienteId = Number(document.getElementById('pacienteSelect').value);
+  const doctorId = Number(document.getElementById('doctorSelect').value);
+  const fecha = document.getElementById('fecha').value;
+  const hora = document.getElementById('hora').value;
+  if(!validarCita(pacienteId, doctorId, fecha, hora)) return;
+  const res = await fetch('/citas', {
+    method: 'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ pacienteId, doctorId, fecha, hora })
+  });
+  if(!res.ok){ mostrarAlerta('Error al crear cita','danger'); return; }
+  mostrarAlerta('Cita creada','success');
+  await cargarCitas();
+  limpiarFormularioCrear();
+}
+
+
+function abrirModalEditar(id){
+  const c = citas.find(x=>x.id==id);
+  if(!c){ mostrarAlerta('Cita no encontrada','danger'); return; }
+  document.getElementById('editarId').value = c.id;
+  document.getElementById('editarPaciente').value = c.pacienteId;
+  document.getElementById('editarDoctor').value = c.doctorId;
+  document.getElementById('editarFecha').value = c.fecha;
+  document.getElementById('editarHora').value = c.hora;
+  llenarSelectsEditar();
+  bsModalEditar.show();
+}
+async function guardarEdicion(){
+  const id = Number(document.getElementById('editarId').value);
+  const pacienteId = Number(document.getElementById('editarPaciente').value);
+  const doctorId = Number(document.getElementById('editarDoctor').value);
+  const fecha = document.getElementById('editarFecha').value;
+  const hora = document.getElementById('editarHora').value;
+  if(!validarCita(pacienteId, doctorId, fecha, hora, id)) return;
+  const res = await fetch(`/citas/${id}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ pacienteId, doctorId, fecha, hora })
+  });
+  if(!res.ok){ mostrarAlerta('Error actualizando cita','danger'); return; }
+  mostrarAlerta('Cita actualizada','success');
+  bsModalEditar.hide();
+  await cargarCitas();
+}
+
+
+async function eliminarCita(id){
+  if(!confirm('¿Seguro que desea eliminar esta cita?')) return;
+  await fetch(`/citas/${id}`, { method:'DELETE' });
+  mostrarAlerta('Cita eliminada','warning');
+  await cargarCitas();
+}
+
+
+function abrirModalEstado(id){
+  citaSeleccionada = citas.find(c=>c.id==id);
+  if(!citaSeleccionada){ mostrarAlerta('Cita no encontrada','danger'); return; }
+  document.getElementById('estadoSelect').value = citaSeleccionada.estado || 'Pendiente';
+  document.getElementById('modalEstado').style.display = 'flex';
+}
+function cerrarModal(){ document.getElementById('modalEstado').style.display = 'none'; }
+async function guardarNuevoEstado(){
+  if(!citaSeleccionada) return;
+  const nuevo = document.getElementById('estadoSelect').value;
+  const res = await fetch(`/citas/${citaSeleccionada.id}`, {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      pacienteId: citaSeleccionada.pacienteId,
+      doctorId: citaSeleccionada.doctorId,
+      fecha: citaSeleccionada.fecha,
+      hora: citaSeleccionada.hora,
+      estado: nuevo
+    })
+  });
+  if(!res.ok){ mostrarAlerta('Error actualizando estado','danger'); return; }
+  cerrarModal();
+  mostrarAlerta('Estado actualizado','success');
+  await cargarCitas();
+}
+
+
+init();
+</script>
+
+<script>
+
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme === "dark") {
+  document.body.classList.add("dark");
+  if (document.getElementById("toggleTheme")) {
+    document.getElementById("toggleTheme").textContent = "☀️ Claro";
+  }
+}
+
+
+if (document.getElementById("toggleTheme")) {
+  document.getElementById("toggleTheme").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+
+    const dark = document.body.classList.contains("dark");
+
+    localStorage.setItem("theme", dark ? "dark" : "light");
+
+    document.getElementById("toggleTheme").textContent = dark ? "☀️ Claro" : "🌙 Oscuro";
+
+    
+    if (typeof updateChartsTheme === "function") {
+      updateChartsTheme(dark);
+    }
+  });
+}
+</script>
+
+</body>
+</html>

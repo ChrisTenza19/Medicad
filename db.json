@@ -1,0 +1,162 @@
+{
+  "pacientes": [
+    {
+      "id": 1765203400080,
+      "nombre": "Yosilmi Perez"
+    },
+    {
+      "id": 1765220574097,
+      "nombre": "Analdo"
+    },
+    {
+      "id": 1765311319269,
+      "nombre": "Yikalvin Alcantara"
+    },
+    {
+      "id": 1765416416388,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765419580833,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765419595871,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765419740616,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765419835675,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765419960914,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765419972751,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765420239732,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765420426083,
+      "nombre": "Prueba Paciente",
+      "telefono": "809-000-0000"
+    },
+    {
+      "id": 1765421189022,
+      "nombre": "Kelyn"
+    }
+  ],
+  "doctores": [
+    {
+      "id": 1764970871774,
+      "nombre": "Alejandro Perez"
+    },
+    {
+      "id": 1765220581867,
+      "nombre": "Peralta"
+    },
+    {
+      "id": 1765224296917,
+      "nombre": "Miguel Almont"
+    },
+    {
+      "id": 1765311393603,
+      "nombre": "Chris perez"
+    },
+    {
+      "id": 1765416416568,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765419581298,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765419596060,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765419740802,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765419835854,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765419961070,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765419972956,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765420239933,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    },
+    {
+      "id": 1765420426252,
+      "nombre": "Dr. Prueba",
+      "especialidad": "Medicina General"
+    }
+  ],
+  "citas": [
+    {
+      "id": 1765220594414,
+      "pacienteId": 1765220574097,
+      "doctorId": 1765220581867,
+      "fecha": "2025-12-25",
+      "hora": "18:03",
+      "estado": "Finalizada"
+    },
+    {
+      "id": 1765224333714,
+      "pacienteId": 1765203400080,
+      "doctorId": 1764970871774,
+      "fecha": "2025-12-10",
+      "hora": "21:30",
+      "estado": "Pendiente"
+    },
+    {
+      "id": 1765311409708,
+      "pacienteId": 1765311319269,
+      "doctorId": 1765311393603,
+      "fecha": "2025-12-30",
+      "hora": "17:16",
+      "estado": "Cancelada"
+    },
+    {
+      "id": 1765421225732,
+      "pacienteId": 1765203400080,
+      "doctorId": 1764970871774,
+      "fecha": "2025-12-17",
+      "hora": "20:47",
+      "estado": "Finalizada"
+    }
+  ]
+}

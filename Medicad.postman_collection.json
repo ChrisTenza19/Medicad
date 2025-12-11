@@ -1,0 +1,266 @@
+{
+  "info": {
+    "name": "Medicad - Colección de Pruebas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Colección automatizada para probar Medicad (pacientes, doctores, citas)."
+  },
+  "item": [
+    {
+      "name": "Health - GET /",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status is 200 or 302\", function () {",
+              "    pm.expect([200,302]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /pacientes (List)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"GET pacientes - status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response is JSON array\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /pacientes (Create)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Prueba Paciente\",\n  \"telefono\": \"809-000-0000\",\n  \"correo\": \"prueba@medicad.test\"\n}"
+        },
+        "url": "{{baseUrl}}/pacientes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"POST pacientes - status 201 or 200\", function () {",
+              "    pm.expect([200,201]).to.include(pm.response.code);",
+              "});",
+              "pm.test(\"Response has id\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property('data');",
+              "    var id = json.data && json.data.id ? json.data.id : (json.id || null);",
+              "    pm.expect(id).to.be.ok;",
+              "    pm.environment.set('pacienteId', id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /doctores (List)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/doctores"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"GET doctores - status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response is array\", function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /doctores (Create)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Dr. Prueba\",\n  \"especialidad\": \"Medicina General\",\n  \"telefono\": \"809-111-1111\",\n  \"correo\": \"drprueba@medicad.test\"\n}"
+        },
+        "url": "{{baseUrl}}/doctores"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"POST doctores - status 201 or 200\", function () {",
+              "    pm.expect([200,201]).to.include(pm.response.code);",
+              "});",
+              "pm.test(\"Store doctor id\", function () {",
+              "    var json = pm.response.json();",
+              "    var id = json.data && json.data.id ? json.data.id : (json.id || null);",
+              "    pm.expect(id).to.be.ok;",
+              "    pm.environment.set('doctorId', id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /citas (Create) - valid",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pacienteId\": {{pacienteId}},\n  \"doctorId\": {{doctorId}},\n  \"fecha\": \"2025-12-15\",\n  \"hora\": \"10:30\"\n}"
+        },
+        "url": "{{baseUrl}}/citas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"POST citas - status 201 or 200\", function () {",
+              "    pm.expect([200,201]).to.include(pm.response.code);",
+              "});",
+              "pm.test(\"Store cita id\", function () {",
+              "    var json = pm.response.json();",
+              "    var id = json.data && json.data.id ? json.data.id : (json.id || null);",
+              "    pm.expect(id).to.be.ok;",
+              "    pm.environment.set('citaId', id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT /citas/:id (Change status)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"Finalizada\"\n}"
+        },
+        "url": "{{baseUrl}}/citas/{{citaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"PUT cita - status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Estado actualizado a Finalizada\", function () {",
+              "    var json = pm.response.json();",
+              "    var estado = json.data && json.data.estado ? json.data.estado : null;",
+              "    pm.expect(estado).to.eql('Finalizada');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /citas (List verify)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/citas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"GET citas - status 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Cita creada existe en listado\", function () {",
+              "    var json = pm.response.json();",
+              "    var found = json.find(function(x){ return x.id == pm.environment.get('citaId'); });",
+              "    pm.expect(found).to.be.ok;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /citas/:id (Delete)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/citas/{{citaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"DELETE cita - status 200 or 204\", function () {",
+              "    pm.expect([200,204]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup - DELETE paciente",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/pacientes/{{pacienteId}}"
+      }
+    },
+    {
+      "name": "Cleanup - DELETE doctor",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/doctores/{{doctorId}}"
+      }
+    }
+  ]
+}
